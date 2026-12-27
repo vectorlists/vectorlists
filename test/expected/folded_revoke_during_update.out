@@ -1,0 +1,54 @@
+Parsed test spec with 2 sessions
+
+starting permutation: s1_begin s1_revoke s1_folded s2_update s1_commit s2_look
+create_index
+------------
+            
+(1 row)
+
+step s1_begin: BEGIN;
+step s1_revoke: DELETE FROM acl WHERE who = 1 AND doc <= 150;
+step s1_folded: SELECT count(*) AS left_to_fold FROM vectorlists.t_changes;
+left_to_fold
+------------
+           0
+(1 row)
+
+step s2_update: UPDATE docs SET emb = '[1,1,1,1,1,1,1,1]' WHERE id = 5; <waiting ...>
+step s1_commit: COMMIT;
+step s2_update: <... completed>
+step s2_look: SELECT 5 IN (SELECT id FROM vectorlists.t_search(1, '[1,1,1,1,1,1,1,1]', 5)) AS list_1_still_returns_it, 5 IN (SELECT id FROM vectorlists.t_search(2, '[1,1,1,1,1,1,1,1]', 5)) AS list_2_returns_it, vectorlists.check('t') AS wrong;
+list_1_still_returns_it|list_2_returns_it|wrong
+-----------------------+-----------------+-----
+f                      |t                |    0
+(1 row)
+
+
+starting permutation: s2_begin s1_revoke s1_folded s2_update s2_end s2_look
+create_index
+------------
+            
+(1 row)
+
+step s2_begin: BEGIN ISOLATION LEVEL REPEATABLE READ; SELECT count(*) FROM acl;
+count
+-----
+  800
+(1 row)
+
+step s1_revoke: DELETE FROM acl WHERE who = 1 AND doc <= 150;
+step s1_folded: SELECT count(*) AS left_to_fold FROM vectorlists.t_changes;
+left_to_fold
+------------
+           0
+(1 row)
+
+step s2_update: UPDATE docs SET emb = '[1,1,1,1,1,1,1,1]' WHERE id = 5;
+ERROR:  could not serialize access due to concurrent update
+step s2_end: COMMIT;
+step s2_look: SELECT 5 IN (SELECT id FROM vectorlists.t_search(1, '[1,1,1,1,1,1,1,1]', 5)) AS list_1_still_returns_it, 5 IN (SELECT id FROM vectorlists.t_search(2, '[1,1,1,1,1,1,1,1]', 5)) AS list_2_returns_it, vectorlists.check('t') AS wrong;
+list_1_still_returns_it|list_2_returns_it|wrong
+-----------------------+-----------------+-----
+f                      |f                |    0
+(1 row)
+

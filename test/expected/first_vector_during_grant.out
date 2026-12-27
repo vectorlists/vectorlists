@@ -1,0 +1,61 @@
+Parsed test spec with 3 sessions
+
+starting permutation: s1_begin s1_first s2_grant s3_keep s1_commit s3_look s3_keep s3_look
+step s1_begin: BEGIN;
+step s1_first: UPDATE docs SET emb = '[-9,9,-9,9,-9,9,-9,9]' WHERE id = 60;
+step s2_grant: INSERT INTO acl VALUES (1, 60), (1, 61);
+step s3_keep: SELECT count(*) FROM vectorlists.maintain('t');
+count
+-----
+    1
+(1 row)
+
+step s1_commit: COMMIT;
+step s3_look: SELECT (SELECT array_agg(id ORDER BY id) FROM vectorlists.t_search(1, '[-9,9,-9,9,-9,9,-9,9]', 2, 16000, 2, 0)) AS nearest_two, vectorlists.check('t') AS wrong, (SELECT waiting FROM vectorlists.info) AS waiting;
+nearest_two|wrong|waiting
+-----------+-----+-------
+{35,60}    |    0|      1
+(1 row)
+
+step s3_keep: SELECT count(*) FROM vectorlists.maintain('t');
+count
+-----
+    1
+(1 row)
+
+step s3_look: SELECT (SELECT array_agg(id ORDER BY id) FROM vectorlists.t_search(1, '[-9,9,-9,9,-9,9,-9,9]', 2, 16000, 2, 0)) AS nearest_two, vectorlists.check('t') AS wrong, (SELECT waiting FROM vectorlists.info) AS waiting;
+nearest_two|wrong|waiting
+-----------+-----+-------
+{35,60}    |    0|      0
+(1 row)
+
+
+starting permutation: s1_begin s1_new s2_grant s3_keep s1_commit s3_look s3_keep s3_look
+step s1_begin: BEGIN;
+step s1_new: UPDATE docs SET emb = '[-9,9,-9,9,-9,9,-9,9]' WHERE id = 61;
+step s2_grant: INSERT INTO acl VALUES (1, 60), (1, 61);
+step s3_keep: SELECT count(*) FROM vectorlists.maintain('t');
+count
+-----
+    1
+(1 row)
+
+step s1_commit: COMMIT;
+step s3_look: SELECT (SELECT array_agg(id ORDER BY id) FROM vectorlists.t_search(1, '[-9,9,-9,9,-9,9,-9,9]', 2, 16000, 2, 0)) AS nearest_two, vectorlists.check('t') AS wrong, (SELECT waiting FROM vectorlists.info) AS waiting;
+nearest_two|wrong|waiting
+-----------+-----+-------
+{35,61}    |    0|      1
+(1 row)
+
+step s3_keep: SELECT count(*) FROM vectorlists.maintain('t');
+count
+-----
+    1
+(1 row)
+
+step s3_look: SELECT (SELECT array_agg(id ORDER BY id) FROM vectorlists.t_search(1, '[-9,9,-9,9,-9,9,-9,9]', 2, 16000, 2, 0)) AS nearest_two, vectorlists.check('t') AS wrong, (SELECT waiting FROM vectorlists.info) AS waiting;
+nearest_two|wrong|waiting
+-----------+-----+-------
+{35,61}    |    0|      0
+(1 row)
+

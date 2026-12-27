@@ -1,0 +1,6 @@
+comment = 'nearest-neighbour search inside stored lists of rows, such as permission lists (needs pgvector)'
+default_version = '0.1.0'
+module_pathname = '$libdir/vectorlists'
+relocatable = false
+schema = vectorlists
+requires = 'vector'

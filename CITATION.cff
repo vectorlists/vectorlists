@@ -1,0 +1,8 @@
+cff-version: 1.2.0
+message: Please cite this work as below.
+title: "vectorlists: nearest-neighbour search inside stored lists of rows, for PostgreSQL"
+type: software
+authors:
+  - name: "Ahmad Shah"
+license: PostgreSQL
+repository-code: "https://github.com/vectorlists/vectorlists"

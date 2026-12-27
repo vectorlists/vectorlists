@@ -1,0 +1,6 @@
+*.o
+*.bc
+*.so
+.deps/
+test/out/
+test/out_steps/

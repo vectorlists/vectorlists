@@ -1,0 +1,56 @@
+Parsed test spec with 2 sessions
+
+starting permutation: s1_begin s2_build s1_change s1_commit s2_look
+create_index
+------------
+            
+(1 row)
+
+step s1_begin: BEGIN ISOLATION LEVEL REPEATABLE READ; SELECT count(*) FROM docs;
+count
+-----
+   50
+(1 row)
+
+step s2_build: SELECT vectorlists.rebuild('t');
+rebuild
+-------
+       
+(1 row)
+
+step s1_change: DELETE FROM acl WHERE who = 2 AND doc = 5; INSERT INTO acl VALUES (2, 45);
+step s1_commit: COMMIT;
+step s2_look: SELECT vectorlists.check('t') AS wrong, 5 IN (SELECT id FROM vectorlists.t_search(2, (SELECT emb FROM docs WHERE id = 5), 5)) AS returns_the_revoked, 45 IN (SELECT id FROM vectorlists.t_search(2, (SELECT emb FROM docs WHERE id = 45), 5)) AS returns_the_granted;
+wrong|returns_the_revoked|returns_the_granted
+-----+-------------------+-------------------
+    0|f                  |t                  
+(1 row)
+
+
+starting permutation: s2_empty s1_begin s2_build s1_empty s1_commit s2_look3
+create_index
+------------
+            
+(1 row)
+
+step s2_empty: DELETE FROM acl WHERE who = 3;
+step s1_begin: BEGIN ISOLATION LEVEL REPEATABLE READ; SELECT count(*) FROM docs;
+count
+-----
+   50
+(1 row)
+
+step s2_build: SELECT vectorlists.rebuild('t');
+rebuild
+-------
+       
+(1 row)
+
+step s1_empty: INSERT INTO acl VALUES (3, 45);
+step s1_commit: COMMIT;
+step s2_look3: SELECT vectorlists.check('t') AS wrong, (SELECT array_agg(id) FROM vectorlists.t_search(3, (SELECT emb FROM docs WHERE id = 45), 5)) AS list_3;
+wrong|list_3
+-----+------
+    0|{45}  
+(1 row)
+

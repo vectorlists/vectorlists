@@ -1,0 +1,39 @@
+name: test
+on: [push, pull_request]
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        postgres: [14, 15, 16, 17, 18]
+        os: [ubuntu-24.04]
+        include:
+          - { postgres: 17, os: ubuntu-24.04-arm }
+    runs-on: ${{ matrix.os }}
+    env:
+      PGHOST: /tmp
+      PGUSER: tester
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install PostgreSQL ${{ matrix.postgres }} and pgvector
+        run: |
+          sudo apt-get install -y postgresql-common
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+          sudo apt-get install -y postgresql-server-dev-${{ matrix.postgres }} postgresql-${{ matrix.postgres }} postgresql-${{ matrix.postgres }}-pgvector
+          echo "/usr/lib/postgresql/${{ matrix.postgres }}/bin" >> "$GITHUB_PATH"
+      - name: Build and install
+        run: |
+          make PROFILE=-Werror
+          sudo env "PATH=$PATH" make install
+      - name: Start a server
+        run: |
+          initdb -D "$RUNNER_TEMP/data" -U tester --locale=C --encoding=UTF8 > /dev/null
+          pg_ctl -D "$RUNNER_TEMP/data" -o "-k /tmp" -l "$RUNNER_TEMP/log" -w start
+      - name: Regression tests, and sessions that wait for each other
+        run: make installcheck || { cat test/out/regression.diffs test/out_steps/regression.diffs; exit 1; }
+      - name: Simultaneous writers, searchers and upkeep
+        run: test/concurrency.sh
+      - name: Sessions that get in each other's way
+        run: test/collisions.sh
+      - name: Dump and restore
+        run: test/dump_restore.sh

@@ -1,0 +1,48 @@
+Parsed test spec with 2 sessions
+
+starting permutation: s1_begin s1_update s2_grant s2_keep s2_wait s1_commit s2_look s2_keep s2_wait s2_look
+create_index
+------------
+            
+(1 row)
+
+step s1_begin: BEGIN;
+step s1_update: UPDATE docs SET emb = '[-9,9,-9,9,-9,9,-9,9]' WHERE id = 5;
+step s2_grant: INSERT INTO acl VALUES (1, 5), (1, 5) ON CONFLICT DO NOTHING;
+step s2_keep: SELECT count(*) FROM vectorlists.maintain('t');
+count
+-----
+    1
+(1 row)
+
+step s2_wait: SELECT waiting FROM vectorlists.info;
+waiting
+-------
+      1
+(1 row)
+
+step s1_commit: COMMIT;
+step s2_look: SELECT id, distance < 0.001 AS at_its_new_place FROM vectorlists.t_search(1, '[-9,9,-9,9,-9,9,-9,9]', 1, 16000, 1, 0);
+id|at_its_new_place
+--+----------------
+ 5|t               
+(1 row)
+
+step s2_keep: SELECT count(*) FROM vectorlists.maintain('t');
+count
+-----
+    1
+(1 row)
+
+step s2_wait: SELECT waiting FROM vectorlists.info;
+waiting
+-------
+      0
+(1 row)
+
+step s2_look: SELECT id, distance < 0.001 AS at_its_new_place FROM vectorlists.t_search(1, '[-9,9,-9,9,-9,9,-9,9]', 1, 16000, 1, 0);
+id|at_its_new_place
+--+----------------
+ 5|t               
+(1 row)
+
