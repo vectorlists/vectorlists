@@ -5,7 +5,9 @@ type: software
 authors:
   - family-names: "Shah"
     given-names: "Ahmad"
+version: 0.1.0
 license: PostgreSQL
+date-released: 2026-12-27
 repository-code: "https://github.com/vectorlists/vectorlists"
 preferred-citation:
   type: article
