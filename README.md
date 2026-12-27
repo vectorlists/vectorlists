@@ -15,7 +15,7 @@ unusual part of the table. vectorlists instead keeps, for every list, a compact 
 **Status:** 0.1.0, a research prototype, mostly written by an AI assistant. It is tested, but no person with PostgreSQL experience has reviewed it yet, and it
 has no production history.
 
-**Measurements:** the programs and raw results behind the paper are in [`vectorlists-benchmark`](https://github.com/vectorlists/vectorlists-benchmark).
+**Measurements:** the programs and raw results behind the [paper (doi.org/10.5281/zenodo.25686149)](https://doi.org/10.5281/zenodo.25686149) are in [`vectorlists-benchmark`](https://github.com/vectorlists/vectorlists-benchmark).
 
 ## Try it
 
