@@ -1,5 +1,7 @@
 # vectorlists
 
+[![tests](https://github.com/vectorlists/vectorlists/actions/workflows/test.yml/badge.svg)](https://github.com/vectorlists/vectorlists/actions/workflows/test.yml) [![paper](https://zenodo.org/badge/DOI/10.5281/zenodo.25686149.svg)](https://doi.org/10.5281/zenodo.25686149)
+
 Nearest-neighbour search **inside a list of rows**, for PostgreSQL and [pgvector](https://github.com/pgvector/pgvector).
 
 "The ten documents most like this one, among those Ana may read." The list can be a permission table such as
